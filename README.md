@@ -31,7 +31,7 @@ InsightBrief/
 ├── Clawer/                     # 各平台爬虫 (按类别分组, 25 平台薄子类)
 ├── Services/
 │   ├── discovery.py            # 源注册表 + 链接发现 (DB 懒加载)
-│   ├── translator.py           # 中文判断 + deep-translator 翻译
+│   ├── translator.py           # 中文判断 + deep-translator 翻译 (直连优先 → 代理兜底)
 │   ├── audit_logs/             # 审计写入 (write_audit 独立会话, 失败不炸主业务)
 │   └── App/                    # Web 后端
 │       ├── main.py             # FastAPI 入口 (uvicorn Services.App.main:app)
@@ -126,7 +126,7 @@ python -m uvicorn Services.App.main:app --host 127.0.0.1 --port 8000
 
 | 配置来源 | 内容 |
 |---|---|
-| `.env` (敏感) | `IB_JWT_SECRET`、`IB_ADMIN_USERNAME`、`IB_ADMIN_PASSWORD`、`IB_POSTGRES_DSN`、`IB_REDIS_PASSWORD`、`IB_LLM_BASE_URL`、`IB_LLM_API_KEY`、`IB_LLM_MODEL_ID`、`IB_PROXY_DEFAULT`、`IB_CORS_ORIGINS` |
+| `.env` (敏感) | `IB_JWT_SECRET`、`IB_ADMIN_USERNAME`、`IB_ADMIN_PASSWORD`、`IB_POSTGRES_DSN`、`IB_REDIS_PASSWORD`、`IB_LLM_BASE_URL`、`IB_LLM_API_KEY`、`IB_LLM_MODEL_ID`、`IB_PROXY_DEFAULT`（可选，留空跳过代理）、`IB_CORS_ORIGINS` |
 | `Config/Core.json` | UA、重试、Playwright、rate limit、trusted proxies、`web.disable_docs` |
 | `Config/Clawer.json` | 25 平台 base_url / xpath / UA / fetch_strategy / **`fetch_timeout`(超时唯一来源)** |
 | `Config/Services.json` | 27 源注册表 + platform/link 正则 + translator + domestic_source_ids |

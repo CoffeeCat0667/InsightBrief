@@ -113,7 +113,8 @@ def core_config() -> Dict[str, Any]:
         _require(data, key, "Core.json")
 
     # ── 敏感字段: 仅从 .env 读取 ──
-    data["proxy"] = {"default": _env_required("IB_PROXY_DEFAULT")}
+    # 代理允许为空 (直连优先场景), 空值由 translator 自动跳过代理步骤
+    data["proxy"] = {"default": os.environ.get("IB_PROXY_DEFAULT", "")}
     data["auth"]["jwt_secret"] = _env_required("IB_JWT_SECRET")
     data["auth"]["admin_username"] = _env_required("IB_ADMIN_USERNAME")
     data["auth"]["admin_password"] = _env_required("IB_ADMIN_PASSWORD")

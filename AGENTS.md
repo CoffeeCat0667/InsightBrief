@@ -53,6 +53,7 @@ After code changes, also verify: health endpoint, OpenAPI routes, SPA fallback d
 - **Admin-only endpoints**: task cancel, all `/api/admin/*`, `/api/audit-logs`.
 - **`Config/db.json` DSN**: `@` in password must be URL-encoded as `%40`.
 - **`Core/base.py` timeout constant 30** is only a fallback for CLI/unknown platforms. Real timeout = per-platform `fetch_timeout` in `Config/Clawer.json`.
+- **Translator connection strategy**: direct-first → proxy fallback → graceful degradation. `IB_PROXY_DEFAULT` empty/missing → proxy step skipped entirely.
 
 ## File Ownership
 
@@ -88,8 +89,8 @@ After code changes, also verify: health endpoint, OpenAPI routes, SPA fallback d
 | `Config/Services.json` | 27 source registry, platform link patterns, translator settings, `domestic_source_ids` |
 | `Config/LLM.json` | timeout, retry, operator params |
 | `Config/db.json` | pool_size, max_overflow, Redis host/port/db |
-| `.env` | All sensitive fields: JWT secret, admin creds, DB DSN, Redis password, LLM base_url/api_key/model_id |
-| `.env` | All sensitive fields: JWT secret, admin creds, DB DSN, Redis password, LLM base_url/api_key/model_id |
+| `.env` | All sensitive fields: JWT secret, admin creds, DB DSN, Redis password, LLM base_url/api_key/model_id, proxy (optional) |
+| `.env` | All sensitive fields: JWT secret, admin creds, DB DSN, Redis password, LLM base_url/api_key/model_id, proxy (optional) |
 
 ## Next Planned Work
 

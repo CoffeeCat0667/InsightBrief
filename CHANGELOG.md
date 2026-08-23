@@ -68,6 +68,7 @@ InsightBrief 0.2.7：安全加固（buglist 高危项修复）+ 简报进度条�
 
 ### 变更
 
+- **翻译器直连优先**：`Services/translator.py` 连接策略改为直连优先 → 代理兜底 → 降级返回原文；`Config/config.py` 代理字段 `IB_PROXY_DEFAULT` 改用 `os.getenv` 兼容空值，空配置自动跳过代理步骤。
 - 版本号升至 `0.2.7`（README badge、CHANGELOG 标题）。
 
 ### 验证
@@ -77,6 +78,7 @@ InsightBrief 0.2.7：安全加固（buglist 高危项修复）+ 简报进度条�
 - AUTH-1：不存在用户登录与存在用户登录计时特征一致。
 - GUARD-1：`touch(ok=True)` 始终归零。
 - BCRYPT-1：超长密码注册返回 422 + 审计记录。
+- 翻译器：直连可用时走直连；直连失败自动切换代理；空代理配置跳过代理步骤。
 
 ## [Ver0.2.6] - 2026-08-22
 
