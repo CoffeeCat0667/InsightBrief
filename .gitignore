@@ -26,9 +26,19 @@ Thumbs.db
 
 # Logs
 *.log
+*.log.*
 
 # Local session memory & planning docs (not part of the published repo)
 CONTEXT.md
 DEPENDENCIES.md
 GAP_ANALYSIS.md
 buglist.md
+
+# pi_agent wheel (构建产物, 不纳入版本控制; 从 Agent/Dependences 或仓库源安装)
+*.whl
+
+# Windows 杂物
+nul
+
+# 本地诊断脚本 (含硬编码凭据, 不提交)
+test_consult.py

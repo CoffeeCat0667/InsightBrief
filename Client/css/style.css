@@ -459,6 +459,114 @@ td.mono, th.mono { font-family: var(--mono); font-size: 12.5px; }
   white-space: pre-wrap; color: var(--text-2);
 }
 
+/* 查阅 - 聊天界面 */
+.consult-wrap {
+  display: flex; flex-direction: column;
+  height: calc(100vh - 110px); max-height: 800px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+}
+.consult-debug {
+  display: none; padding: 8px 20px;
+  font-size: 12.5px; color: var(--text-2);
+  background: var(--bg-soft); border-bottom: 1px solid var(--border);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  min-height: 20px; flex-shrink: 0;
+}
+.consult-messages {
+  flex: 1; overflow-y: auto; padding: 20px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.consult-status {
+  display: none; align-items: center; gap: 8px;
+  padding: 8px 20px; font-size: 12.5px; color: var(--accent);
+  border-top: 1px solid var(--border); background: var(--card);
+  flex-shrink: 0;
+}
+.consult-status::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); animation: status-pulse 1.2s infinite;
+}
+@keyframes status-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.consult-messages {
+  flex: 1; overflow-y: auto; padding: 20px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.consult-msg {
+  display: flex; gap: 10px; max-width: 80%;
+  animation: consult-in 0.2s ease;
+}
+.consult-msg.user { align-self: flex-end; flex-direction: row-reverse; }
+.consult-msg.assistant { align-self: flex-start; }
+.consult-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+  background: var(--bg-soft);
+}
+.consult-msg.user .consult-avatar { background: var(--accent-soft); }
+.consult-bubble {
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 14px; line-height: 1.7; word-break: break-word;
+}
+.consult-msg.user .consult-bubble {
+  background: var(--accent); color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.consult-msg.assistant .consult-bubble {
+  background: var(--bg-soft); color: var(--text);
+  border-bottom-left-radius: 4px;
+}
+.consult-input-bar {
+  display: flex; gap: 10px; padding: 14px 20px;
+  border-top: 1px solid var(--border); background: var(--card);
+  align-items: flex-end;
+}
+.consult-input {
+  flex: 1; resize: none; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 14px;
+  font-family: var(--font); font-size: 14px;
+  background: var(--bg); color: var(--text);
+  outline: none; transition: border-color var(--transition);
+  min-height: 42px; max-height: 120px;
+}
+.consult-input:focus { border-color: var(--accent); }
+.consult-send {
+  height: 42px; padding: 0 20px; flex-shrink: 0;
+}
+
+/* Markdown 渲染样式 */
+.md-body { font-size: 14px; line-height: 1.7; }
+.md-body strong { font-weight: 650; }
+.md-body em { font-style: italic; }
+.md-body .md-h1 { font-size: 18px; font-weight: 700; margin: 8px 0 4px; }
+.md-body .md-h2 { font-size: 16px; font-weight: 650; margin: 6px 0 3px; }
+.md-body .md-h3 { font-size: 14.5px; font-weight: 650; margin: 4px 0 2px; }
+.md-body .md-li { padding-left: 8px; }
+.md-body .md-code {
+  background: var(--code-bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 12px;
+  font-family: var(--mono); font-size: 12.5px;
+  overflow-x: auto; margin: 8px 0; white-space: pre;
+}
+.md-body .md-inline {
+  background: var(--code-bg); border-radius: 4px;
+  padding: 1px 5px; font-family: var(--mono); font-size: 12.5px;
+}
+.md-body .md-hr {
+  border: none; border-top: 1px solid var(--border); margin: 10px 0;
+}
+.md-body a { color: var(--accent); text-decoration: none; }
+.md-body a:hover { text-decoration: underline; }
+
+@keyframes consult-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
 /* 响应式 */
 @media (max-width: 1023px) {
   .sidebar { position: fixed; left: 0; top: 0; z-index: 50; transform: translateX(-100%); transition: transform 0.25s ease; box-shadow: var(--shadow-lg); }

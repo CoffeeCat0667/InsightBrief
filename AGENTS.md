@@ -5,6 +5,7 @@
 ```bash
 pip install -r requirements.txt
 python -m playwright install chromium       # CSR site crawler needs Chromium
+pip install Agent/Dependences/pi_agent-0.1.9-cp310-abi3-win_amd64.whl  # 查阅 Agent 依赖 (wheel 不入库)
 cp .env.example .env                        # Fill in actual credentials
 alembic upgrade head                        # DSN from .env IB_POSTGRES_DSN; @ → %40
 python -m uvicorn Services.App.main:app --host 127.0.0.1 --port 8000
@@ -31,8 +32,8 @@ After code changes, also verify: health endpoint, OpenAPI routes, SPA fallback d
 - **FastAPI** entry: `Services/App/main.py`. Lifespan bootstraps DB, syncs config→DB, seeds roles/admin, starts schedule thread.
 - **SPA frontend**: `Client/` — vanilla HTML/CSS/JS, zero build. FastAPI serves static files with SPA fallback for History routes. URLs have no `#`.
 - **Config: sensitive fields in `.env`**, non-sensitive in `Config/*.json`. `Config/config.py` loads `.env` via `python-dotenv` at import time. JSON files do NOT contain sensitive values. Changing config files requires process restart.
-- **Alembic** migrations in `alembic/versions/`. DSN injected from `.env` / `Config/db.json` in `alembic/env.py`. Current head: `h9c0d1e2f3a4`.
-- **15 ORM models** in `Services/App/models/`. API contract: `{success, data, error}` via `schemas/common.py`.
+- **Alembic** migrations in `alembic/versions/`. DSN injected from `.env` / `Config/db.json` in `alembic/env.py`. Current head: `l4e5f6a7b8c9`.
+- **16 ORM models** in `Services/App/models/`. API contract: `{success, data, error}` via `schemas/common.py`.
 - **SSE** is the only progress channel (no polling fallback). Client uses fetch+ReadableStream (not EventSource, to carry auth header).
 - **ThreadPoolExecutor(4)** runs crawl/brief tasks. Task manager pushes events to Redis for SSE replay.
 - **Schedule manager**: daemon thread (15s poll) in `Services/App/schedule_manager.py`. Persists in `crawl_schedules` table, restored on restart.
@@ -54,6 +55,8 @@ After code changes, also verify: health endpoint, OpenAPI routes, SPA fallback d
 - **`Config/db.json` DSN**: `@` in password must be URL-encoded as `%40`.
 - **`Core/base.py` timeout constant 30** is only a fallback for CLI/unknown platforms. Real timeout = per-platform `fetch_timeout` in `Config/Clawer.json`.
 - **Translator connection strategy**: direct-first → proxy fallback → graceful degradation. `IB_PROXY_DEFAULT` empty/missing → proxy step skipped entirely.
+- **查阅 (consult)**: `Agent/consult.py` 是 pi_agent 集成层，会话持久化到 `ai_conversations`(每用户一行)。pi_agent `OutputMode.FULL_DEBUG` 用于获取 `agent_end` 与 LLM error 事件。压缩判定由 pi_agent 内部完成(取最新 assistant `input_tokens` 为真实上下文)，InsightBrief 不干预。
+- **pi_agent wheel 不入库**: `*.whl` 已 gitignore。升级/安装从 `Agent/Dependences/pi_agent-0.1.9-*.whl` 执行 `pip install --force-reinstall`。
 
 ## File Ownership
 
@@ -67,6 +70,7 @@ After code changes, also verify: health endpoint, OpenAPI routes, SPA fallback d
 | `Clawer/` | 25 platform crawlers (thin subclasses of GenericArticleCrawler) |
 | `Client/` | SPA frontend (vanilla JS, no build step) |
 | `Report/` | LLM brief system — provider, prompts, operators, processor |
+| `Agent/` | 查阅 AI Agent — consult.py + prompts + pi_agent 依赖文档 |
 | `Config/` | JSON config files + `config.py` loader |
 | `Tools/` | Ops tools (timeout measurement) |
 | `alembic/` | Database migrations (6 versions) |

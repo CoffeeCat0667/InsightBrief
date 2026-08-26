@@ -19,8 +19,8 @@ _REGISTRATION_KEY = "registration"
 _TABS_KEY = "non_admin_tabs"
 _LLM_KEY = "llm"
 
-ALL_TABS = ("articles", "brief", "brief_tasks", "crawl", "sources")
-DEFAULT_NON_ADMIN_TABS = ("articles", "brief", "brief_tasks")
+ALL_TABS = ("articles", "brief", "brief_tasks", "crawl", "sources", "consult")
+DEFAULT_NON_ADMIN_TABS = ("articles", "brief", "brief_tasks", "consult")
 
 
 class LLMProbeError(RuntimeError):

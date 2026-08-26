@@ -2,6 +2,40 @@
 
 本仓库所有值得记录的变更均按时间倒序记录于此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/),版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [Ver0.3.0] - 2026-08-26
+
+InsightBrief 0.3.0：新增"查阅"AI 对话能力，集成 pi_agent 0.1.9，修复对话流式输出与上下文压缩问题。
+
+### 新增
+
+- **查阅 (AI 对话)**：前端新增"查阅"选项卡，基于 pi_agent 0.1.9 的数据库管理 Agent，支持多轮对话、工具调用(查询/搜索/事件链)、SSE 实时流式输出(token/tool_call/compaction/done/error)、上下文自动压缩与手动 `/compact`。
+- **会话持久化**：每用户独立会话，对话树持久化到 `ai_conversations` 表，服务重启后从 PG 恢复；每用户仅一个会话，并发请求排队。
+- **consult API**：`POST /api/consult/send`、`GET /api/consult/stream/{sid}`、`POST /api/consult/compact`。
+- **数据库迁移**：新增 `event_chains`/`event_chain_articles`、`ai_conversations` 及"每用户单会话"唯一约束，当前 Alembic head `l4e5f6a7b8c9`。
+- **`Agent/` 目录纳入仓库**：`Agent/consult.py` + `prompts/`(系统/压缩/工具指南/db-crud-guide) + `Dependences/` 文档；pi_agent wheel 不纳入版本控制(见安装说明)。
+
+### 修复
+
+- **首轮空回复 / 跨轮事件泄漏**：pi_agent `Session.stream()` 启动竞态导致首轮 SSE 提前结束、事件泄漏到下一轮；升级 pi_agent 0.1.8 修复该竞态，并将 `OutputMode` 调整为 `FULL_DEBUG` 以获得可靠结束事件与 LLM 错误可见性。
+- **上下文压缩误判**：pi_agent `analyze_compaction` 将历史各轮 `input_tokens`(每轮均为完整请求输入)逐条累加，导致上下文被高估几十倍、几乎每轮误压缩；pi_agent 0.1.9 改为取最新一条 assistant `input_tokens` 作为真实当前上下文。
+- **查阅前端闪烁**：`consult.js` 每输出 token 即全量重建消息列表，触发所有气泡重播动画导致整屏闪烁；改为增量更新单个 AI 气泡，仅消息集合变化时全量渲染，并优化滚动跟随逻辑。
+- **Markdown 每行多余空行**：`renderMd()` 对块级元素(标题/列表/代码块)在自身换行外再补 `<br>`，导致每行后跟空行；块级元素吞掉行尾换行，代码块内容用占位符保护。
+- **token 统计列恒为 0**：`_count_tree_tokens()` 遍历路径与 pi_agent 会话树结构不符；按 0.1.9 口径(最新 assistant `input_tokens`)统计，token 列恢复正常。
+
+### 变更
+
+- 版本统一为 `0.3.0`(Core 版本、FastAPI 版本、README badge)。
+- 普通用户默认可见选项卡新增"查阅"；管理面板选项卡白名单加入 `consult`。
+- Alembic 当前版本：`l4e5f6a7b8c9`(含 consult 三份迁移)。
+- `.gitignore` 新增 `*.whl`、`nul`、`*.log.*`、`test_consult.py`。
+
+### 验证
+
+- Python `compileall`、全部 JS `node --check`、`git diff --check`。
+- pi_agent 升级 0.1.7 → 0.1.8 → 0.1.9 后，端到端一轮问答首轮即有回复，无跨轮泄漏。
+- 0.1.9 后连续多轮对话零压缩事件，`current_input` 反映真实上下文并随对话正常增长。
+- 查阅前端流式输出、Markdown 渲染、输出完成后无闪烁验证通过。
+
 ## [Ver0.2.0] - 2026-08-20
 
 InsightBrief 0.2.0：Web 产品化能力、管理能力、定时抓取与无 Hash 路由完整落地。

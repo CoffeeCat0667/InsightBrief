@@ -2,7 +2,7 @@
 
 > 多源新闻智能抓取与翻译阅读 —— CLI + **Web 后端**(FastAPI / PostgreSQL / Redis / SSE)
 
-![Version](https://img.shields.io/badge/version-0.2.7-blue)
+![Version](https://img.shields.io/badge/version-0.3.0-blue)
 ![License](https://img.shields.io/badge/license-Apache_2.0-green)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
@@ -19,6 +19,7 @@
 - **SSE 进度通道**:抓取/简报任务实时进度,Redis 历史事件断线重放(无轮询降级);前端使用 fetch + ReadableStream 解析 SSE
 - **简报系统**:LLM 分类(政治/经济/文化/科技)+ 中文标题 + 摘要 + 分类综述;抓取完成可仅针对本次新增文章自动生成简报;降级链路(403 风控/服务错误两分)、取消=原子不落库、全挂 failed 残料保留;支持批量为所有未简报文章生成简报
 - **统计信息**:抓取任务页文章概览/按天/按源统计;简报任务页简报概览/按天/按源统计;横向柱状图可视化;未简报文章实时计数
+- **查阅 (AI 对话)**:基于 pi_agent 0.1.9 的数据库管理 Agent,支持多轮对话、工具调用(查询/搜索/事件链)、SSE 实时流式输出、上下文自动压缩与手动 `/compact`;每用户独立会话,对话上下文持久化到 PostgreSQL
 - **敏感字段 `.env` 管理**:JWT secret、管理员凭据、DB DSN、Redis password、LLM 凭据、CORS origins 等全部从 `.env` 加载,`Config/*.json` 不含敏感值
 
 ## 架构
@@ -36,7 +37,7 @@ InsightBrief/
 │   └── App/                    # Web 后端
 │       ├── main.py             # FastAPI 入口 (uvicorn Services.App.main:app)
 │       ├── routers/            # auth / admin / sources / articles / tasks / schedules / briefs / audit-logs (+ SSE)
-│       ├── models/             # 15 张表 SQLAlchemy 2.0 ORM
+│       ├── models/             # 16 张表 SQLAlchemy 2.0 ORM
 │       ├── schemas/            # API 契约 (统一响应/分页/状态机)
 │       ├── task_manager.py     # 任务运行时 + Redis 事件总线 (crawl/brief kind 隔离)
 │       ├── schedule_manager.py # 定时计划调度线程
@@ -56,9 +57,13 @@ InsightBrief/
 │   └── processor.py            # BriefProcessor 编排
 ├── Config/                     # 唯一配置来源 (JSON 数据 + config.py 加载器)
 │   ├── Core.json / Clawer.json / Services.json / LLM.json / db.json
+├── Agent/                       # 查阅 (AI 对话) Agent
+│   ├── consult.py              # ConsultManager: pi_agent 会话管理 + SSE 事件桥接
+│   ├── prompts/                # Agent 系统提示词 / 压缩提示词 / 工具指南 / db-crud-guide
+│   └── Dependences/            # pi_agent 依赖文档 (wheel 不纳入版本控制, 见安装说明)
 ├── Tools/                       # 运维工具
 │   └── measure_fetch_timeout.py # 平台超时实测写回 (换环境重调优)
-├── alembic/                    # 迁移 (0001~0003 + timeout/audit/quota/schedule 迁移)
+├── alembic/                    # 迁移 (0001~0003 + timeout/audit/quota/schedule + consult)
 ├── data/                       # 只读历史 JSON 档案 (不再写入)
 ├── requirements.txt
 ├── CHANGELOG.md
@@ -81,7 +86,7 @@ alembic upgrade head
 python -m uvicorn Services.App.main:app --host 127.0.0.1 --port 8000
 ```
 
-`alembic upgrade head` 当前迁移链包括 0001~0003、平台超时/审计/国内源配额和定时任务迁移，当前版本为 `h9c0d1e2f3a4`。
+`alembic upgrade head` 当前迁移链包括 0001~0003、平台超时/审计/国内源配额、定时任务和 consult(event_chains/ai_conversations)迁移，当前版本为 `l4e5f6a7b8c9`。
 
 - 交互 API 文档: http://127.0.0.1:8000/docs
 - 初始管理员: 空库启动时使用 `.env` 中的 `IB_ADMIN_USERNAME`/`IB_ADMIN_PASSWORD`; 若配置缺失服务拒绝初始化,避免默认凭据风险。
@@ -106,10 +111,22 @@ python -m uvicorn Services.App.main:app --host 127.0.0.1 --port 8000
 | GET | `/api/audit-logs` | 审计日志 (admin; action/user_id 筛选 + 分页) |
 | GET/POST/PATCH/DELETE | `/api/admin/users`、`/api/admin/users/{id}` | 管理用户(admin; 新增/编辑/删除或软禁用) |
 | GET/PUT | `/api/admin/registration`、`/api/admin/llm`、`/api/admin/tabs` | 注册入口、LLM 连通性检查双写、非管理员选项卡可见性(admin) |
+| POST | `/api/consult/send` | 发送消息,返回 session_id (每用户单会话,并发排队) |
+| GET | `/api/consult/stream/{sid}` | 查阅 SSE 实时事件流 (token/tool_call/compaction/done/error) |
+| POST | `/api/consult/compact` | 手动触发上下文压缩 |
 
 统一响应 `{success, data, error}`,错误码:bad_request/unauthorized/forbidden/not_found/conflict/validation_error/rate_limited/internal_error/upstream_error。
 
-**前端**:`Client/` 原生 HTML/CSS/JS 单页应用(零构建),由 FastAPI 静态挂载并提供 SPA fallback — 可直接访问 `http://127.0.0.1:8000/articles`、`/brief`、`/crawl`、`/sources`、`/admin`(无需另起静态服务器, URL 不含 `#`)。功能:登录/注册、文章浏览与搜索、抓取任务(SSE 实时进度/定时计划/国内源比例/自动简报)、简报生成与阅读、新闻源管理(admin)、审计日志(admin)、管理面板(admin);双主题跟随系统(prefers-color-scheme),顶栏可手动覆盖。
+**前端**:`Client/` 原生 HTML/CSS/JS 单页应用(零构建),由 FastAPI 静态挂载并提供 SPA fallback — 可直接访问 `http://127.0.0.1:8000/articles`、`/brief`、`/crawl`、`/sources`、`/consult`、`/admin`(无需另起静态服务器, URL 不含 `#`)。功能:登录/注册、文章浏览与搜索、抓取任务(SSE 实时进度/定时计划/国内源比例/自动简报)、简报生成与阅读、查阅(AI 对话)、新闻源管理(admin)、审计日志(admin)、管理面板(admin);双主题跟随系统(prefers-color-scheme),顶栏可手动覆盖。
+
+## [Ver0.3.0] 功能摘要
+
+| 能力 | 说明 |
+|---|---|
+| 查阅 AI 对话 | 基于 pi_agent 的数据库管理 Agent,多轮对话 + 工具调用 + SSE 流式输出 |
+| 会话持久化 | 每用户单会话,对话树持久化到 `ai_conversations` 表,重启可恢复 |
+| 上下文压缩 | 自动压缩(80% 阈值) + 手动 `/compact`;压缩判定按真实当前上下文 |
+| consult 迁移 | `event_chains` / `ai_conversations` 三份迁移,当前 head `l4e5f6a7b8c9` |
 
 ## [Ver0.2.0] 功能摘要
 

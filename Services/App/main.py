@@ -23,7 +23,7 @@ from .db import SessionLocal
 from .admin_settings import get_logging_config, sync_registration_default
 from .logging_config import reconfigure_logging
 from Config.config import core_config
-from .routers import admin, articles, audit_logs, auth, briefs, schedules, sources, tasks, translate
+from .routers import admin, articles, audit_logs, auth, briefs, consult, schedules, sources, tasks, translate
 from .schemas import ERROR_HTTP_STATUS, ApiError, ErrorCode, fail
 from .security import seed_all
 from .sync import ensure_schema, probe_llm_on_startup, run_llm_sync, run_sources_sync
@@ -72,7 +72,7 @@ _docs_enabled = not core_config()["web"]["disable_docs"]
 
 app = FastAPI(
     title="InsightBrief API",
-    version="0.2.0",
+    version="0.3.0",
     description="新闻抓取/翻译/简报 Web 后端",
     lifespan=lifespan,
     docs_url="/docs" if _docs_enabled else None,
@@ -147,6 +147,7 @@ app.include_router(schedules.router)
 app.include_router(briefs.router)
 app.include_router(briefs.briefs_router)
 app.include_router(audit_logs.router)
+app.include_router(consult.router)
 app.include_router(translate.router)
 
 # 前端静态资源 (Client/ 单页应用; 挂载在 API 路由之后, 不遮挡 /api 与 /docs)

@@ -3,6 +3,7 @@
 from .article import Article, ArticleContent, ArticleMedia
 from .base import Base
 from .brief import Brief, BriefItem, BriefTask
+from .conversation import AIConversation
 from .source import Source
 from .schedule import CrawlSchedule, CrawlTaskArticle
 from .system import SystemSetting
@@ -10,6 +11,7 @@ from .task import CrawlRun, CrawlTask
 from .user import AuditLog, Role, User
 
 __all__ = [
+    "AIConversation",
     "Article",
     "ArticleContent",
     "ArticleMedia",

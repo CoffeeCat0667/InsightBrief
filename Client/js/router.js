@@ -8,6 +8,7 @@ import { briefView, briefTasksView } from "./views/brief.js";
 import { sourcesView } from "./views/sources.js";
 import { auditView } from "./views/audit.js";
 import { adminView } from "./views/admin.js";
+import { consultView } from "./views/consult.js";
 
 const THEME_KEY = "ib_theme"; // auto | light | dark
 
@@ -17,11 +18,12 @@ const NAV = [
   { hash: "brief_tasks", icon: "i-task", label: "简报任务" },
   { hash: "crawl", icon: "i-crawl", label: "抓取任务" },
   { hash: "sources", icon: "i-source", label: "新闻源" },
+  { hash: "consult", icon: "i-chat", label: "查阅" },
   { hash: "audit", icon: "i-audit", label: "审计日志", admin: true },
 ];
 
 const NAV_KEYS = { articles: "articles", brief: "brief", brief_tasks: "brief_tasks", crawl: "crawl", sources: "sources" };
-const DEFAULT_NON_ADMIN_TABS = ["articles", "brief", "brief_tasks"];
+const DEFAULT_NON_ADMIN_TABS = ["articles", "brief", "brief_tasks", "consult"];
 
 const VIEWS = {
   articles: articlesView,
@@ -29,6 +31,7 @@ const VIEWS = {
   brief_tasks: briefTasksView,
   crawl: crawlView,
   sources: sourcesView,
+  consult: consultView,
   audit: auditView,
   admin: adminView,
 };

@@ -8,6 +8,7 @@ const TAB_LABELS = {
   brief_tasks: "简报任务",
   crawl: "抓取任务",
   sources: "新闻源",
+  consult: "查阅",
 };
 
 export async function adminView(root) {
