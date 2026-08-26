@@ -1,7 +1,10 @@
 # Output Content Format
 
-本文档定义 `Session.next_event()`、`Session.next_event_raw()`、
+本文档对应 pi_agent `v0.1.9`，定义 `Session.next_event()`、`Session.next_event_raw()`、
 `Session.events()` 和 `Session.wait_response_stream()` 可观察到的输出事件。
+
+上游源码仓库: https://github.com/CoffeeCat0667/pi-for-InsightBrief
+v0.1.9 Release: https://github.com/CoffeeCat0667/pi-for-InsightBrief/releases/tag/v0.1.9
 
 ## 事件对象
 

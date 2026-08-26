@@ -28,6 +28,7 @@ InsightBrief 0.3.0：新增"查阅"AI 对话能力，集成 pi_agent 0.1.9，修
 - 普通用户默认可见选项卡新增"查阅"；管理面板选项卡白名单加入 `consult`。
 - Alembic 当前版本：`l4e5f6a7b8c9`(含 consult 三份迁移)。
 - `.gitignore` 新增 `*.whl`、`nul`、`*.log.*`、`test_consult.py`。
+- pi_agent 上游源码仓库与 v0.1.9 Release 已公开：源码仓库为 `https://github.com/CoffeeCat0667/pi-for-InsightBrief`，Release 为 `https://github.com/CoffeeCat0667/pi-for-InsightBrief/releases/tag/v0.1.9`；依赖 wheel 改由 GitHub Release 获取，本项目仍不跟踪 `*.whl`。
 
 ### 验证
 

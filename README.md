@@ -78,6 +78,9 @@ InsightBrief/
 pip install -r requirements.txt
 python -m playwright install chromium   # CSR 站点浏览器内核
 
+# 查阅 Agent 依赖 (Windows x64; wheel 从上游 GitHub Release 获取)
+pip install --force-reinstall "https://github.com/CoffeeCat0667/pi-for-InsightBrief/releases/download/v0.1.9/pi_agent-0.1.9-cp310-abi3-win_amd64.whl"
+
 # 1) 复制 .env.example 为 .env 并填入实际值 (DB DSN / JWT secret / 管理员密码 / LLM api_key 等)
 # 2) 建库 + 迁移 (DSN 从 .env 读取; 密码 @ 须写 %40)
 alembic upgrade head
@@ -151,6 +154,16 @@ python -m uvicorn Services.App.main:app --host 127.0.0.1 --port 8000
 | `Config/db.json` | pool_size、max_overflow、Redis host/port/db（DSN 已迁移至 `.env`） |
 
 LLM 配置双向同步：`.env` → `sync_llm_config()` → PG `system_settings("llm")` → `get_llm_provider()`（读 PG）。管理面板修改 LLM 时仅写 PG + 回写 `.env`。
+
+### pi_agent 上游与安装
+
+“查阅”功能依赖 **pi_agent 0.1.9**。上游源码仓库为 [pi-for-InsightBrief](https://github.com/CoffeeCat0667/pi-for-InsightBrief)，当前 Release 为 [v0.1.9](https://github.com/CoffeeCat0667/pi-for-InsightBrief/releases/tag/v0.1.9)。Windows x64 安装命令如下，Linux/macOS wheel 请按运行平台从 Release 页面选择：
+
+```bash
+pip install --force-reinstall "https://github.com/CoffeeCat0667/pi-for-InsightBrief/releases/download/v0.1.9/pi_agent-0.1.9-cp310-abi3-win_amd64.whl"
+```
+
+本项目只跟踪 `Agent/Dependences/` 下的 pi_agent 文档，不跟踪 wheel 构建产物（`*.whl` 已加入 `.gitignore`）。
 
 ### 管理面板与权限
 

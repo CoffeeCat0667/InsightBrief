@@ -2,23 +2,34 @@
 
 ## 安装
 
-```bash
-cd D:\Project\Multiple_Project\NewsSpider\Agent\pi-agent
+上游源码仓库: https://github.com/CoffeeCat0667/pi-for-InsightBrief
+v0.1.9 Release: https://github.com/CoffeeCat0667/pi-for-InsightBrief/releases/tag/v0.1.9
 
-# 创建虚拟环境
+```bash
+# Windows x64 (InsightBrief 当前开发环境)
+pip install --force-reinstall "https://github.com/CoffeeCat0667/pi-for-InsightBrief/releases/download/v0.1.9/pi_agent-0.1.9-cp310-abi3-win_amd64.whl"
+
+# Linux x64 / Linux musl x64 / macOS ARM64
+# 对应下载地址见 v0.1.9 Release 页面
+```
+
+从源码构建时：
+
+```bash
+git clone https://github.com/CoffeeCat0667/pi-for-InsightBrief.git
+cd pi-for-InsightBrief
+
+# 创建虚拟环境并安装构建工具
 python -m venv .venv
 call .venv\Scripts\activate.bat  # Windows
 # source .venv/bin/activate  # Linux/Mac
-
-# 安装 maturin
 pip install maturin
 
-# 安装已构建 wheel
-pip install dist/pi_agent-0.1.9-cp310-abi3-win_amd64.whl
-
-# 或从源码构建并安装
+# 从源码构建并安装
 maturin develop --release
 ```
+
+InsightBrief 不跟踪 `*.whl` 构建产物。
 
 ## 设置 API Key
 

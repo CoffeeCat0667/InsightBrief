@@ -4,13 +4,27 @@
 
 ## 安装
 
+上游源码仓库: https://github.com/CoffeeCat0667/pi-for-InsightBrief
+v0.1.9 Release: https://github.com/CoffeeCat0667/pi-for-InsightBrief/releases/tag/v0.1.9
+
 ```bash
 # Windows x64 wheel，兼容 Python 3.10+
-pip install pi_agent-0.1.9-cp310-abi3-win_amd64.whl
+pip install --force-reinstall "https://github.com/CoffeeCat0667/pi-for-InsightBrief/releases/download/v0.1.9/pi_agent-0.1.9-cp310-abi3-win_amd64.whl"
+
+# Linux x64
+pip install "https://github.com/CoffeeCat0667/pi-for-InsightBrief/releases/download/v0.1.9/pi_agent-0.1.9-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+
+# Linux musl x64
+pip install "https://github.com/CoffeeCat0667/pi-for-InsightBrief/releases/download/v0.1.9/pi_agent-0.1.9-cp310-abi3-musllinux_1_2_x86_64.whl"
+
+# macOS ARM64
+pip install "https://github.com/CoffeeCat0667/pi-for-InsightBrief/releases/download/v0.1.9/pi_agent-0.1.9-cp310-abi3-macosx_11_0_arm64.whl"
 
 # 从源码构建
 maturin develop --release
 ```
+
+本项目的 `*.whl` 已加入 `.gitignore`，不会纳入 InsightBrief 版本控制。
 
 要求 Python `>= 3.10`。`cp310-abi3` wheel 可用于 CPython 3.10 及更高版本。
 

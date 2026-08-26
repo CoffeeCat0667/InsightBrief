@@ -5,7 +5,7 @@
 ```bash
 pip install -r requirements.txt
 python -m playwright install chromium       # CSR site crawler needs Chromium
-pip install Agent/Dependences/pi_agent-0.1.9-cp310-abi3-win_amd64.whl  # 查阅 Agent 依赖 (wheel 不入库)
+pip install --force-reinstall "https://github.com/CoffeeCat0667/pi-for-InsightBrief/releases/download/v0.1.9/pi_agent-0.1.9-cp310-abi3-win_amd64.whl"  # 查阅 Agent 依赖
 cp .env.example .env                        # Fill in actual credentials
 alembic upgrade head                        # DSN from .env IB_POSTGRES_DSN; @ → %40
 python -m uvicorn Services.App.main:app --host 127.0.0.1 --port 8000
@@ -56,7 +56,8 @@ After code changes, also verify: health endpoint, OpenAPI routes, SPA fallback d
 - **`Core/base.py` timeout constant 30** is only a fallback for CLI/unknown platforms. Real timeout = per-platform `fetch_timeout` in `Config/Clawer.json`.
 - **Translator connection strategy**: direct-first → proxy fallback → graceful degradation. `IB_PROXY_DEFAULT` empty/missing → proxy step skipped entirely.
 - **查阅 (consult)**: `Agent/consult.py` 是 pi_agent 集成层，会话持久化到 `ai_conversations`(每用户一行)。pi_agent `OutputMode.FULL_DEBUG` 用于获取 `agent_end` 与 LLM error 事件。压缩判定由 pi_agent 内部完成(取最新 assistant `input_tokens` 为真实上下文)，InsightBrief 不干预。
-- **pi_agent wheel 不入库**: `*.whl` 已 gitignore。升级/安装从 `Agent/Dependences/pi_agent-0.1.9-*.whl` 执行 `pip install --force-reinstall`。
+- **pi_agent 上游**: 源码仓库为 `https://github.com/CoffeeCat0667/pi-for-InsightBrief`，v0.1.9 Release 为 `https://github.com/CoffeeCat0667/pi-for-InsightBrief/releases/tag/v0.1.9`。
+- **pi_agent wheel 不入库**: `*.whl` 已 gitignore。Windows x64 从 `https://github.com/CoffeeCat0667/pi-for-InsightBrief/releases/download/v0.1.9/pi_agent-0.1.9-cp310-abi3-win_amd64.whl` 安装；其他平台 wheel 见 Release 页面。
 
 ## File Ownership
 
