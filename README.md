@@ -1,11 +1,11 @@
 # InsightBrief
-
-> 多源新闻智能抓取与翻译阅读 —— CLI + **Web 后端**(FastAPI / PostgreSQL / Redis / SSE)
+> **此程序献给我家养的第二只小猫，愿他在天堂一切都好**
 
 ![Version](https://img.shields.io/badge/version-0.3.0-blue)
 ![License](https://img.shields.io/badge/license-Apache_2.0-green)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
+> 多源新闻智能抓取与翻译阅读 —— CLI + **Web 后端**(FastAPI / PostgreSQL / Redis / SSE)
 
 采集外媒/官媒新闻并自动翻译成简体中文展示;支持**人工或定时抓取任务**(SSE 实时进度)与 **LLM 简报生成**(自动分类/摘要/综述)。
 
